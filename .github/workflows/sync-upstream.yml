@@ -1,0 +1,31 @@
+
+name: Sync ACL4SSR upstream
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-acl4ssr-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge latest official ACL4SSR changes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const result = await github.rest.repos.mergeUpstream({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: "master"
+            });
+
+            core.info(`Sync result: ${result.data.merge_type}`);
+            core.info(`Base branch: ${result.data.base_branch}`);
