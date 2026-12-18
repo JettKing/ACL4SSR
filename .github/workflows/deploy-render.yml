@@ -1,0 +1,28 @@
+name: Deploy Render converter services
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger official converter deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_OFFICIAL_DEPLOY_HOOK }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK"
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 5 -X POST "$RENDER_DEPLOY_HOOK"
+
+      - name: Trigger extended converter deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_EXTENDED_DEPLOY_HOOK }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK"
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 5 -X POST "$RENDER_DEPLOY_HOOK"
